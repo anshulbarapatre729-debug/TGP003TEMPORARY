@@ -1,1 +1,110 @@
-@import './tailwind.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Premium Semantic Palette */
+    --bg-page: 222 47% 3%;
+    --bg-card: 222 47% 6%;
+    --bg-card-hover: 222 47% 9%;
+    
+    --text-main: 210 40% 98%;
+    --text-muted: 215 20% 65%;
+    
+    --border-ui: 217 32% 12%;
+    --border-ui-bright: 217 32% 18%;
+    
+    --accent-indigo: 239 84% 67%;
+    --accent-emerald: 160 84% 39%;
+    --accent-rose: 0 72% 51%;
+    --accent-amber: 38 92% 50%;
+    
+    /* Layout Tokens */
+    --radius-soft: 1.25rem;
+    --radius-hard: 0.75rem;
+    
+    --shadow-premium: 0 20px 50px -12px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 selection:bg-indigo-500/30;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.03) 0px, transparent 50%);
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-slate-900/40 backdrop-blur-2xl border border-slate-800/50 rounded-2xl shadow-premium;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500;
+    background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.06), transparent 40%);
+  }
+
+  .glass-card:hover::before {
+    @apply opacity-100;
+  }
+
+  .premium-gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-slate-500;
+  }
+
+  .stats-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6;
+  }
+
+  .btn-premium {
+    @apply relative px-8 py-4 bg-indigo-600 text-white font-black uppercase tracking-widest text-[10px] rounded-xl overflow-hidden transition-all duration-300 hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-indigo-500/20;
+  }
+
+  .btn-premium::after {
+    content: '';
+    @apply absolute top-0 -left-[100%] w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-25deg] transition-all duration-1000;
+  }
+
+  .btn-premium:hover::after {
+    @apply left-[100%];
+  }
+
+  .indicator-dot {
+    @apply w-2 h-2 rounded-full animate-pulse;
+  }
+
+  /* Typography */
+  .heading-hero {
+    @apply text-5xl lg:text-7xl font-black tracking-tighter leading-[0.9] premium-gradient-text;
+  }
+
+  .heading-section {
+    @apply text-sm font-black text-indigo-400 uppercase tracking-[0.4em] mb-4;
+  }
+}
+
+/* Custom Scrollbar Premium */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-800 rounded-full transition-colors hover:bg-slate-700;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}

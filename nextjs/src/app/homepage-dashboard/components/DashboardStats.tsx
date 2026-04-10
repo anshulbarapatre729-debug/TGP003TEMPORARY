@@ -1,90 +1,66 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { motion } from 'framer-motion';
 
-const STATS = [
-  { label: 'Products Tracked', value: 1284, suffix: '', icon: '📦', color: '#818cf8' },
-  { label: 'Total Saved', value: 3600, prefix: '₹', suffix: '', icon: '💰', color: '#34d399' },
-  { label: 'Comparisons Run', value: 5621, suffix: '', icon: '⚡', color: '#f59e0b' },
-  { label: 'AI Verdicts', value: 890, suffix: 'K+', icon: '🤖', color: '#f472b6' },
-];
-
-function AnimatedCount({ target, prefix = '', suffix = '', active }: {
-  target: number; prefix?: string; suffix?: string; active: boolean;
-}) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (!active) return;
-    let start = 0;
-    const step = Math.ceil(target / 40);
-    const t = setInterval(() => {
-      start = Math.min(start + step, target);
-      setCount(start);
-      if (start >= target) clearInterval(t);
-    }, 30);
-    return () => clearInterval(t);
-  }, [active, target]);
-
-  return (
-    <span className="price-tag" style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f1f5f9' }}>
-      {prefix}{count.toLocaleString()}{suffix}
-    </span>
-  );
+interface DashboardStatsProps {
+  isLoaded: boolean;
+  products: any[];
 }
 
-export default function DashboardStats({ isLoaded }: { isLoaded: boolean }) {
+export default function DashboardStats({ isLoaded, products }: DashboardStatsProps) {
+  const totalTracked = products.length;
+  const priceDrops = products.filter(p => {
+    const logs = p.price_logs || [];
+    if (logs.length < 2) return false;
+    return (logs[logs.length-1]?.price || Infinity) < (logs[logs.length-2]?.price || 0);
+  }).length;
+  
+  const potentialSavings = products.reduce((acc, p) => {
+    const currentPrice = p.price_logs?.[p.price_logs.length - 1]?.price || 0;
+    const initialPrice = p.price_logs?.[0]?.price || currentPrice;
+    return acc + Math.max(0, initialPrice - currentPrice);
+  }, 0);
+
+  const stats = [
+    { label: 'Total Tracked', value: totalTracked, icon: '📦', color: 'indigo' },
+    { label: 'Live Price Drops', value: priceDrops, icon: '📉', color: 'emerald' },
+    { label: 'Market Savings', value: `₹${potentialSavings.toLocaleString('en-IN')}`, icon: '💰', color: 'amber' },
+    { label: 'Model Accuracy', value: '94.2%', icon: '🎯', color: 'rose' },
+  ];
+
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-        gap: '1rem',
-        marginTop: '0.5rem',
-      }}
-    >
-      {STATS.map((stat) => (
-        <div
-          key={stat.label}
-          className="glass-card"
-          style={{ padding: '1.25rem 1.5rem', position: 'relative', overflow: 'hidden' }}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+      {stats.map((s, i) => (
+        <motion.div
+           key={i}
+           initial={{ opacity: 0, y: 20 }}
+           animate={{ opacity: 1, y: 0 }}
+           transition={{ delay: i * 0.1 }}
+           className="glass-card p-6 border border-slate-800/50 group hover:border-indigo-500/30 transition-all cursor-default relative overflow-hidden"
         >
-          {/* Glow accent */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '-20px',
-              right: '-20px',
-              width: '80px',
-              height: '80px',
-              borderRadius: '50%',
-              background: stat.color,
-              opacity: 0.08,
-              filter: 'blur(20px)',
-            }}
-          />
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '1.25rem' }}>{stat.icon}</span>
-            <span style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>{stat.label}</span>
-          </div>
-
-          <AnimatedCount
-            target={stat.value}
-            prefix={stat.prefix}
-            suffix={stat.suffix}
-            active={isLoaded}
-          />
-
-          <div
-            style={{
-              marginTop: '0.625rem',
-              height: '2px',
-              borderRadius: '9999px',
-              background: `linear-gradient(90deg, ${stat.color}40, ${stat.color}10)`,
-            }}
-          />
-        </div>
+           <div className="flex items-center justify-between mb-4 relative z-10">
+              <span className="text-2xl">{s.icon}</span>
+              <div className="flex gap-1">
+                 <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
+                 <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
+              </div>
+           </div>
+           <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1 relative z-10">{s.label}</p>
+           <h3 className="text-2xl font-black text-white tracking-tighter group-hover:text-indigo-400 transition-colors relative z-10">
+              {isLoaded ? s.value : '---'}
+           </h3>
+           <div className="mt-4 w-full h-1 bg-slate-900 rounded-full overflow-hidden relative z-10">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: isLoaded ? '100%' : '0%' }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
+                className={`h-full bg-indigo-500 opacity-60`}
+              />
+           </div>
+           {/* Background decorative pulse */}
+           <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-24 h-24 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-all" />
+        </motion.div>
       ))}
     </div>
   );

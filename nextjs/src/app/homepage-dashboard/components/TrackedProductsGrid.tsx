@@ -1,132 +1,112 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import AppImage from '@/components/ui/AppImage';
+import { untrackProduct } from '@/app/actions/product';
 import PriceSparkline from './PriceSparkline';
 
-const TRACKED_PRODUCTS = [
-  {
-    id: 'tp-1',
-    name: 'Sony WH-1000XM5',
-    category: 'Headphones',
-    bestPrice: 24990,
-    originalPrice: 33990,
-    bestSite: 'MegaMart',
-    savings: 3000,
-    priceHistory: [33990, 31990, 29490, 27990, 26490, 24990],
-    emoji: '🎧',
-  },
-  {
-    id: 'tp-2',
-    name: 'iPad Air 11" M2',
-    category: 'Tablets',
-    bestPrice: 49900,
-    originalPrice: 59900,
-    bestSite: 'ShopNow',
-    savings: 10000,
-    priceHistory: [59900, 57900, 55900, 53900, 51900, 49900],
-    emoji: '📱',
-  },
-  {
-    id: 'tp-3',
-    name: 'Samsung 65" QLED',
-    category: 'TVs',
-    bestPrice: 74990,
-    originalPrice: 109990,
-    bestSite: 'MegaMart',
-    savings: 35000,
-    priceHistory: [109990, 99990, 94990, 89990, 84990, 74990],
-    emoji: '📺',
-  },
-  {
-    id: 'tp-4',
-    name: 'Nike Air Max 270',
-    category: 'Footwear',
-    bestPrice: 7495,
-    originalPrice: 11795,
-    bestSite: 'ShopNow',
-    savings: 4300,
-    priceHistory: [11795, 10995, 9995, 8995, 7995, 7495],
-    emoji: '💟',
-  },
-];
-
-function SkeletonCard() {
-  return (
-    <div className="glass-card skeleton" style={{ padding: '1.25rem', height: '140px' }} />
-  );
+interface TrackedProduct {
+  id: string;
+  product_name: string;
+  image_url: string;
+  search_query: string;
+  price_logs: { price: number; recorded_at: string }[];
 }
 
-export default function TrackedProductsGrid({ isLoaded }: { isLoaded: boolean }) {
-  const router = useRouter();
-
+export default function TrackedProductsGrid({ 
+  isLoaded, 
+  products = [],
+  onRemove
+}: { 
+  isLoaded: boolean; 
+  products?: TrackedProduct[];
+  onRemove: (id: string) => void;
+}) {
   return (
-    <section>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-        <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#f1f5f9', margin: 0 }}>
-          Tracked Products
-        </h2>
-        <span className="badge-neutral">Mock Data</span>
-      </div>
-
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-          gap: '0.875rem',
-        }}
-      >
-        {!isLoaded
-          ? Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
-          : TRACKED_PRODUCTS.map((p) => (
-              <button
-                key={p.id}
-                onClick={() =>
-                  router.push(`/product-results?q=${encodeURIComponent(p.name)}`)
-                }
-                className="glass-card-hover"
-                style={{
-                  padding: '1.25rem',
-                  textAlign: 'left',
-                  width: '100%',
-                  background: 'none',
-                  border: '1px solid rgba(71, 85, 105, 0.5)',
-                  borderRadius: '1rem',
-                  cursor: 'pointer',
-                  animation: 'fadeInUp 0.5s ease forwards',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-                  <div>
-                    <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>{p.emoji}</div>
-                    <p style={{ fontSize: '0.875rem', fontWeight: 600, color: '#f1f5f9', margin: '0 0 0.125rem' }}>
-                      {p.name}
-                    </p>
-                    <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>{p.category}</p>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+      <AnimatePresence mode="popLayout">
+        {(isLoaded ? products : Array(4).fill(null)).map((p, i) => (
+          <motion.div
+            layout
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+            key={p?.id || `skeleton-${i}`}
+            className="glass-card flex flex-col p-6 group border border-slate-800/40 hover:border-indigo-500/30 transition-all duration-300"
+          >
+            {p ? (
+              <>
+                <div className="flex gap-5 mb-6">
+                  <div className="w-20 h-20 bg-slate-900/50 rounded-xl overflow-hidden p-3 border border-slate-800/50 flex items-center justify-center shrink-0 group-hover:border-indigo-500/20 transition-colors">
+                    <AppImage src={p.image_url} alt={p.product_name} width={64} height={64} className="object-contain" />
                   </div>
-                  <PriceSparkline data={p.priceHistory} />
+                  <div className="flex-1 min-w-0">
+                     <div className="flex justify-between items-start gap-2">
+                        <p className="text-[10px] text-indigo-400 font-black uppercase tracking-widest mb-1 truncate">
+                          {p.search_query}
+                        </p>
+                        <button 
+                          onClick={async (e) => {
+                             e.stopPropagation();
+                             if (!confirm('Stop tracking this product?')) return;
+                             const res = await untrackProduct(p.id);
+                             if (res.success) onRemove(p.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-600 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-all"
+                        >
+                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                           </svg>
+                        </button>
+                     </div>
+                     <h4 className="text-xs font-bold text-white line-clamp-2 leading-tight mb-2 group-hover:text-indigo-100 transition-colors">
+                        {p.product_name}
+                     </h4>
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                  <span className="price-tag" style={{ fontSize: '1.125rem', fontWeight: 700, color: '#34d399' }}>
-                    ₹{p.bestPrice.toLocaleString('en-IN')}
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: '#475569', textDecoration: 'line-through' }}>
-                    ₹{p.originalPrice.toLocaleString('en-IN')}
-                  </span>
+                <div className="flex items-end justify-between gap-4 mt-auto">
+                   <div className="flex-1">
+                      <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-3 opacity-50">Trend Pattern</p>
+                      <div className="h-10 w-full opacity-60 group-hover:opacity-100 transition-opacity">
+                         <PriceSparkline data={p.price_logs} />
+                      </div>
+                   </div>
+                   <div className="text-right">
+                      <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-1 opacity-50">Current</p>
+                      <p className="text-lg font-black text-white tracking-tighter price-tag">
+                         ₹{((p.price_logs?.[p.price_logs.length-1]?.price) || 0).toLocaleString('en-IN')}
+                      </p>
+                   </div>
                 </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Best at <span style={{ color: '#a5b4fc', fontWeight: 600 }}>{p.bestSite}</span>
-                  </span>
-                  <span className="badge-lowest" style={{ fontSize: '0.6875rem' }}>
-                    Save ₹{p.savings.toLocaleString('en-IN')}
-                  </span>
+              </>
+            ) : (
+              <div className="space-y-4 animate-pulse">
+                <div className="flex gap-4">
+                  <div className="w-16 h-16 bg-slate-800/40 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-2 w-20 bg-slate-800/40 rounded" />
+                    <div className="h-2 w-full bg-slate-800/40 rounded" />
+                  </div>
                 </div>
-              </button>
-            ))}
-      </div>
-    </section>
+                <div className="h-8 bg-slate-800/20 rounded-xl" />
+              </div>
+            )}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      
+      {isLoaded && products.length === 0 && (
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="col-span-full py-20 text-center glass-card border-dashed border-2 border-slate-800/50"
+        >
+          <p className="text-xs font-black text-slate-500 uppercase tracking-widest">No products being monitored</p>
+          <p className="text-[10px] text-slate-600 mt-2 font-bold uppercase tracking-widest opacity-60">Track a product from search results to see live insights</p>
+        </motion.div>
+      )}
+    </div>
   );
 }

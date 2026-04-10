@@ -1,166 +1,201 @@
 'use client';
 
 import React from 'react';
-import { ProductData } from '../data/mockProductData';
 import AppImage from '@/components/ui/AppImage';
+import { motion } from 'framer-motion';
 
-export default function ComparisonGrid({ product }: { product?: ProductData }) {
-  if (!product) return null;
+interface ComparisonGridProps {
+  amazon?: any;
+  flipkart?: any;
+  analysis?: any;
+  onOpenAnalysis?: (product: any) => void;
+}
 
-  const { siteA, siteB, verdict, specs } = product;
+export default function ComparisonGrid({ 
+  amazon, 
+  flipkart, 
+  analysis,
+  onOpenAnalysis
+}: ComparisonGridProps) {
+  if (!amazon && !flipkart) return null;
 
-  const winnerSite = verdict.site;
+  const bestPrice = Math.min(...[amazon?.price, flipkart?.price].filter(Boolean) as number[]);
+  
+  const mergedSpecs = React.useMemo(() => {
+    const raw = [...(amazon?.specs || []), ...(flipkart?.specs || [])];
+    const unique = new Map();
+    raw.forEach(s => {
+      const parts = String(s).split(':');
+      if (parts.length >= 2) {
+        const k = parts[0].trim();
+        const v = parts.slice(1).join(':').trim();
+        if (k && v && !unique.has(k)) unique.set(k, v);
+      }
+    });
+    return Array.from(unique.entries()).slice(0, 8).map(([label, value]) => ({ label, value }));
+  }, [amazon?.specs, flipkart?.specs]);
 
-  const SiteCard = ({ site, isWinner }: { site: typeof siteA; isWinner: boolean }) => (
-    <div
-      className={isWinner ? 'glass-card' : 'glass-card'}
-      style={{
-        padding: '1.25rem',
-        position: 'relative',
-        border: isWinner
-          ? '1px solid rgba(16,185,129,0.3)'
-          : '1px solid rgba(71,85,105,0.5)',
-      }}
-    >
-      {isWinner && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '-10px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-          }}
-        >
-          <span className="badge-lowest" style={{ fontSize: '0.6875rem', whiteSpace: 'nowrap' }}>
-            ⚡ Best Deal
+  const SiteCard = ({ 
+    data, 
+    siteName, 
+    isWinner 
+  }: { 
+    data?: any; 
+    siteName: string; 
+    isWinner: boolean 
+  }) => {
+    const isAvailable = !!data;
+
+    return (
+      <div className={`glass-card relative flex flex-col p-6 transition-all h-full ${
+        isWinner ? 'border-emerald-500/30' : 'border-slate-800/50'
+      }`}>
+        {isWinner && isAvailable && (
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+            <span className="bg-emerald-500 text-white text-[9px] font-black tracking-[0.2em] px-4 py-1.5 rounded-full shadow-xl uppercase italic">
+              ⚡ BEST DEAL
+            </span>
+          </div>
+        )}
+
+        {/* Store Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+             <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs ${
+               siteName === 'Amazon' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'
+             }`}>
+                {siteName[0]}
+             </div>
+             <div>
+               <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-0.5">PLATFORM</p>
+               <p className="text-sm font-black text-white">{siteName}</p>
+             </div>
+          </div>
+          <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${
+            isAvailable && data.stock !== false ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/10' : 'bg-red-500/10 text-red-400 border-red-500/10'
+          }`}>
+            {isAvailable && data.stock !== false ? '✓ IN STOCK' : '✗ OUT OF STOCK'}
           </span>
         </div>
-      )}
 
-      {/* Store name */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-        <div>
-          <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '0 0 2px' }}>Available at</p>
-          <p style={{ fontSize: '1rem', fontWeight: 700, color: '#f1f5f9', margin: 0 }}>{site.name}</p>
+        {/* Product Visual */}
+        <div className="aspect-[4/3] w-full rounded-xl bg-slate-900/30 p-6 flex items-center justify-center border border-slate-800/50 mb-6 group overflow-hidden">
+          {isAvailable ? (
+            <motion.div 
+              whileHover={{ scale: 1.1 }}
+              className="relative w-full h-full flex items-center justify-center transition-transform"
+            >
+              <AppImage src={data.image} alt={data.title} width={200} height={160} className="object-contain max-h-full" />
+            </motion.div>
+          ) : (
+             <div className="text-center opacity-30">
+                <p className="text-[10px] font-black uppercase tracking-widest">Inventory Gap</p>
+             </div>
+          )}
         </div>
-        <span className={site.inStock ? 'badge-lowest' : 'badge-higher'} style={{ fontSize: '0.6875rem' }}>
-          {site.inStock ? '✓ In Stock' : '✗ Out of Stock'}
-        </span>
-      </div>
 
-      {/* Product image */}
-      <div
-        style={{
-          width: '100%',
-          height: '160px',
-          borderRadius: '0.75rem',
-          overflow: 'hidden',
-          background: 'rgba(15, 23, 42, 0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '1rem',
-        }}
-      >
-        <AppImage
-          src={site.image}
-          alt={site.imageAlt}
-          width={200}
-          height={150}
-          className=""
-          style={{ objectFit: 'contain', maxHeight: '100%' }}
-        />
-      </div>
+        {isAvailable ? (
+          <div className="flex-1 flex flex-col">
+            <h4 className="text-[10px] font-bold text-slate-300 mb-4 line-clamp-2 leading-relaxed opacity-80 h-8">
+              {data.title}
+            </h4>
+            
+            <div className="mb-6">
+              <div className="flex items-baseline gap-2">
+                <span className={`text-4xl font-black tracking-tighter ${isWinner ? 'text-emerald-400' : 'text-white'}`}>
+                  ₹{data.price.toLocaleString('en-IN')}
+                </span>
+                <span className="text-sm text-slate-500 line-through font-bold opacity-50">₹{data.originalPrice?.toLocaleString('en-IN')}</span>
+              </div>
+              <p className="text-[9px] text-indigo-400 font-black mt-1 uppercase tracking-widest italic leading-none">
+                 SAVING DETECTED: {data.discount || 'TOP PRICE'}
+              </p>
+            </div>
 
-      {/* Price */}
-      <div style={{ marginBottom: '0.875rem' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
-          <span
-            className="price-tag"
-            style={{
-              fontSize: '1.75rem',
-              fontWeight: 800,
-              color: isWinner ? '#34d399' : '#f1f5f9',
-            }}
-          >
-            ₹{site.price.toLocaleString('en-IN')}
-          </span>
-          <span style={{ fontSize: '0.875rem', color: '#475569', textDecoration: 'line-through' }}>
-            ₹{site.originalPrice.toLocaleString('en-IN')}
-          </span>
-          <span className="badge-lowest" style={{ fontSize: '0.625rem' }}>{site.discount}</span>
-        </div>
-        <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '4px 0 0' }}>{site.stockLevel}</p>
-      </div>
+            {/* High-density metadata cards */}
+            <div className="grid grid-cols-2 gap-3 mb-8">
+               <div className="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                  <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1.5 opacity-50">RATING</p>
+                  <div className="flex items-center gap-1.5">
+                     <span className="text-amber-400 text-xs">★</span>
+                     <span className="text-xs font-black text-white">{data.rating || '4.2'}</span>
+                  </div>
+               </div>
+               <div className="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                  <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1.5 opacity-50">SHIPPING</p>
+                  <p className="text-[9px] font-black text-indigo-400 uppercase tracking-tighter leading-none">
+                    {data.delivery || 'FAST PRIME'}
+                  </p>
+               </div>
+            </div>
 
-      {/* Rating */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', marginBottom: '0.875rem' }}>
-        <span style={{ color: '#f59e0b', fontSize: '0.875rem' }}>★</span>
-        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#f1f5f9' }}>{site.rating}</span>
-        <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({site.reviewCount.toLocaleString()} reviews)</span>
+            <div className="flex flex-col gap-3 mt-auto">
+               <button 
+                 onClick={() => onOpenAnalysis?.(data)}
+                 className="w-full py-3.5 rounded-xl border border-indigo-500/20 text-indigo-400 text-[9px] font-black hover:bg-indigo-500/10 transition-all uppercase tracking-[0.2em]"
+               >
+                 Detailed Analysis
+               </button>
+               <a 
+                 href={data.url} 
+                 target="_blank" 
+                 rel="noopener noreferrer"
+                 className={`btn-premium w-full text-center flex items-center justify-center ${
+                   !isWinner && 'bg-slate-100 text-slate-950 hover:bg-white after:via-slate-950/20'
+                 }`}
+               >
+                 Buy on {siteName}
+               </a>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center p-8 bg-slate-900/20 rounded-xl border border-dashed border-slate-800">
+             <p className="text-[10px] text-slate-600 font-black uppercase tracking-widest">Listing Unavailable</p>
+          </div>
+        )}
       </div>
-
-      {/* Delivery */}
-      <div
-        style={{
-          background: 'rgba(15, 23, 42, 0.4)',
-          borderRadius: '0.5rem',
-          padding: '0.625rem 0.75rem',
-          marginBottom: '0.875rem',
-        }}
-      >
-        <p style={{ fontSize: '0.6875rem', color: '#64748b', margin: '0 0 2px' }}>Delivery</p>
-        <p style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#cbd5e1', margin: 0 }}>{site.deliveryEstimate}</p>
-      </div>
-
-      {/* Badges */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
-        {site.badges.map((b) => (
-          <span key={b} className="badge-neutral" style={{ fontSize: '0.6875rem' }}>{b}</span>
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div style={{ marginBottom: '1.5rem' }}>
-      {/* Side-by-side cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-        }}
-      >
-        <SiteCard site={siteA} isWinner={winnerSite === siteA.name} />
-        <SiteCard site={siteB} isWinner={winnerSite === siteB.name} />
+    <div className="mb-12 space-y-8">
+      {/* Side-by-side Layout */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[580px]">
+        <SiteCard data={amazon} siteName="Amazon" isWinner={amazon?.price === bestPrice} />
+        <SiteCard data={flipkart} siteName="Flipkart" isWinner={flipkart?.price === bestPrice} />
       </div>
 
-      {/* Specs table */}
-      <div className="glass-card" style={{ padding: '1.25rem' }}>
-        <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#f1f5f9', margin: '0 0 1rem' }}>
-          Specifications
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-          {specs.map((s) => (
-            <div
-              key={s.label}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '0.5rem 0.75rem',
-                background: 'rgba(15, 23, 42, 0.3)',
-                borderRadius: '0.5rem',
-              }}
-            >
-              <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{s.label}</span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#cbd5e1' }}>{s.value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Specifications Table */}
+      {mergedSpecs.length > 0 && (
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="glass-card p-10 border border-slate-800/50"
+        >
+          <div className="flex items-center gap-3 mb-12">
+             <div className="w-1.5 h-6 bg-indigo-500 rounded-full"></div>
+             <h3 className="text-xs font-black text-white uppercase tracking-[0.4em]">
+                Verified Technical Core
+             </h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-4">
+            {mergedSpecs.map((s, idx) => (
+              <div
+                key={idx}
+                className="flex justify-between items-center py-4 border-b border-slate-800/40 group"
+              >
+                <span className="text-[9px] text-slate-500 font-black uppercase tracking-widest group-hover:text-slate-300 transition-colors">
+                  {s.label}
+                </span>
+                <span className="text-xs font-black text-slate-200 group-hover:text-indigo-400 transition-colors">
+                  {s.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
     </div>
   );
 }

@@ -1,15 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ProductData } from '../data/mockProductData';
 import { useToast } from '@/components/ToastProvider';
+import { trackProduct } from '@/app/actions/product';
 
 export default function TrackProductButton({
-  product,
+  query,
+  amazon,
+  flipkart,
   isTracked,
   onTrack,
 }: {
-  product?: ProductData;
+  query: string;
+  amazon?: any;
+  flipkart?: any;
   isTracked: boolean;
   onTrack: () => void;
 }) {
@@ -17,19 +21,34 @@ export default function TrackProductButton({
   const [loading, setLoading] = useState(false);
 
   const handleTrack = async () => {
-    if (isTracked || !product) return;
+    if (isTracked || (!amazon && !flipkart)) return;
     setLoading(true);
-    // BACKEND INTEGRATION: POST /api/track { productId: product.id }
-    await new Promise((r) => setTimeout(r, 700));
-    setLoading(false);
-    onTrack();
-    success(
-      'Product tracked!',
-      `We'll alert you when ${product.name} drops in price.`
-    );
+    try {
+      const res = await trackProduct({
+        search_query: query,
+        product_name: amazon?.title || flipkart?.title || query,
+        image_url: amazon?.image || flipkart?.image || '',
+        amazon_product_id: amazon?.id,
+        amazon_price: amazon?.price,
+        flipkart_product_id: flipkart?.id,
+        flipkart_price: flipkart?.price,
+      });
+
+      if (res.success) {
+        onTrack();
+        success(
+          'Tracking Activated',
+          `We'll now monitor prices for ${amazon?.title || flipkart?.title || 'this item'}.`
+        );
+      }
+    } catch (err: any) {
+      console.error('Tracking Error:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (!product) return null;
+  if (!amazon && !flipkart) return null;
 
   return (
     <div

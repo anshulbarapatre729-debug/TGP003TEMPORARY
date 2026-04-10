@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react';
 
-type IconName =
+export type IconName =
   | 'SparklesIcon'
   | 'SearchIcon'
   | 'BellIcon'

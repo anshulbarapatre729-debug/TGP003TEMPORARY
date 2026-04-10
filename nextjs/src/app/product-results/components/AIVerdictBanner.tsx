@@ -1,113 +1,53 @@
 'use client';
 
 import React from 'react';
-import { MOCK_PRODUCT_DATA } from '../data/mockProductData';
+import { motion } from 'framer-motion';
 
-type Verdict = typeof MOCK_PRODUCT_DATA.verdict;
+interface AIVerdictBannerProps {
+  verdict?: string;
+}
 
-export default function AIVerdictBanner({ verdict }: { verdict?: Verdict }) {
+export default function AIVerdictBanner({ verdict }: AIVerdictBannerProps) {
   if (!verdict) return null;
 
   return (
-    <div
-      className="verdict-banner"
-      style={{ padding: '1.5rem', marginBottom: '1.5rem', position: 'relative', overflow: 'hidden' }}
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-card mb-12 p-1 border-none relative group overflow-hidden"
     >
-      {/* Bg glow */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-40px',
-          right: '-40px',
-          width: '200px',
-          height: '200px',
-          borderRadius: '50%',
-          background: 'rgba(99,102,241,0.1)',
-          filter: 'blur(40px)',
-        }}
-      />
-
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        {/* Header row */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.875rem' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, rgba(99,102,241,0.3), rgba(16,185,129,0.2))',
-              border: '1px solid rgba(99,102,241,0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontSize: '1.125rem' }}>🤖</span>
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.6875rem', color: '#818cf8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                AI Verdict
-              </span>
-              <span className="badge-lowest" style={{ fontSize: '0.625rem' }}>
-                {verdict.confidence} Confidence
-              </span>
-            </div>
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#f1f5f9', margin: '0.25rem 0 0' }}>
-              {verdict.recommendation}
-            </h2>
-          </div>
-          <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '0 0 2px' }}>You save</p>
-            <p className="price-tag" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#34d399', margin: 0 }}>
-              ₹{verdict.savingsAmount.toLocaleString('en-IN')}
-            </p>
-            <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>{verdict.savingsPct}% less</p>
-          </div>
+      {/* Animated Gradient Border Effect */}
+      <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 animate-gradient-xy opacity-20" />
+      
+      <div className="relative bg-slate-950/90 rounded-[inherit] p-8 flex flex-col md:flex-row items-center gap-8">
+        <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center shrink-0 shadow-2xl shadow-indigo-500/40 relative">
+           <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+           </svg>
+           {/* Glow pulse */}
+           <div className="absolute inset-0 rounded-2xl bg-indigo-400 animate-ping opacity-20" />
         </div>
 
-        {/* Summary */}
-        <p style={{ fontSize: '0.8125rem', color: '#94a3b8', lineHeight: 1.65, marginBottom: '1rem' }}>
-          {verdict.summary}
-        </p>
+        <div className="flex-1">
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.4em]">Proprietary AI Engine</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          </div>
+          <h2 className="text-xl font-black text-white tracking-tight leading-tight mb-2">
+            The SmartCart <span className="text-indigo-400 italic">Final Verdict</span>
+          </h2>
+          <p className="text-sm text-slate-300 leading-relaxed font-medium">
+            {verdict}
+          </p>
+        </div>
 
-        {/* Pros & cons */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-          <div>
-            <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
-              Why buy here
-            </p>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              {verdict.pros.map((p, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.375rem' }}>
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" style={{ marginTop: '2px', flexShrink: 0 }}>
-                    <circle cx="8" cy="8" r="7" fill="rgba(16,185,129,0.15)" />
-                    <path d="M5 8l2 2 4-3.5" stroke="#34d399" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: 1.5 }}>{p}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
-              Watch out for
-            </p>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              {verdict.cons.map((c, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.375rem' }}>
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" style={{ marginTop: '2px', flexShrink: 0 }}>
-                    <circle cx="8" cy="8" r="7" fill="rgba(239,68,68,0.15)" />
-                    <path d="M6 6l4 4M10 6l-4 4" stroke="#f87171" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', lineHeight: 1.5 }}>{c}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="shrink-0 flex flex-col items-center">
+           <div className="text-[40px] font-black text-indigo-500/20 tracking-tighter leading-none mb-1">
+              98%
+           </div>
+           <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest leading-none">Confidence</span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

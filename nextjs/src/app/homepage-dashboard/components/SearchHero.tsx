@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 
 export default function SearchHero() {
   const router = useRouter();
@@ -9,9 +10,8 @@ export default function SearchHero() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    router.push(`/product-results?q=${encodeURIComponent(trimmed)}`);
+    if (!query.trim()) return;
+    router.push(`/product-results?q=${encodeURIComponent(query.trim())}`);
   };
 
   const suggestions = [
@@ -22,148 +22,90 @@ export default function SearchHero() {
   ];
 
   return (
-    <section style={{ padding: '3rem 0 2rem' }}>
-      {/* Headline */}
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'rgba(99,102,241,0.1)',
-            border: '1px solid rgba(99,102,241,0.2)',
-            borderRadius: '9999px',
-            padding: '0.25rem 0.875rem',
-            marginBottom: '1.25rem',
-          }}
+    <section className="py-20 md:py-32 relative overflow-hidden">
+      <div className="max-w-4xl mx-auto text-center relative z-10 px-4">
+        {/* Status indicator */}
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 mb-8 backdrop-blur-md"
         >
-          <div
-            style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              background: '#34d399',
-              animation: 'pulse 2s ease-in-out infinite',
-            }}
-          />
-          <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#a5b4fc' }}>
-            AI-Powered Price Comparison
-          </span>
-        </div>
-        <h1
-          style={{
-            fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-            fontWeight: 800,
-            color: '#f1f5f9',
-            letterSpacing: '-0.03em',
-            lineHeight: 1.15,
-            margin: '0 0 0.75rem',
-          }}
-        >
-          Stop paying more.{' '}
-          <span
-            style={{
-              background: 'linear-gradient(135deg, #818cf8, #34d399)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
-            Start saving.
-          </span>
-        </h1>
-        <p style={{ fontSize: '1rem', color: '#64748b', maxWidth: '500px', margin: '0 auto' }}>
-          Search any product — we compare prices across major retailers and give you an AI verdict instantly.
-        </p>
-      </div>
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+          <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Alpha Terminal Deployment</span>
+        </motion.div>
 
-      {/* Search bar */}
-      <form onSubmit={handleSearch} style={{ maxWidth: '680px', margin: '0 auto' }}>
-        <div
-          className="search-glow"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            background: 'rgba(15, 23, 42, 0.8)',
-            border: '1px solid rgba(51, 65, 85, 0.8)',
-            borderRadius: '1rem',
-            padding: '0.375rem 0.375rem 0.375rem 1.25rem',
-            transition: 'all 0.2s',
-          }}
+        <motion.h1 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="text-4xl md:text-5xl font-black text-white tracking-tighter leading-[0.95] mb-6"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ color: '#475569', flexShrink: 0 }}>
-            <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a product, model, or brand…"
-            style={{
-              flex: 1,
-              background: 'none',
-              border: 'none',
-              outline: 'none',
-              color: '#f1f5f9',
-              fontSize: '0.9375rem',
-              padding: '0 0.875rem',
-            }}
-          />
-          <button
-            type="submit"
-            className="btn-primary"
-            style={{ borderRadius: '0.625rem', padding: '0.625rem 1.25rem', fontSize: '0.875rem' }}
-          >
-            Compare
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
-      </form>
+          Command your <br className="hidden md:block" />
+          <span className="italic text-slate-500">shopping experience.</span>
+        </motion.h1>
 
-      {/* Quick suggestions */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          justifyContent: 'center',
-          marginTop: '1rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={{ fontSize: '0.75rem', color: '#475569' }}>Try:</span>
-        {suggestions.map((s) => (
-          <button
-            key={s}
-            onClick={() => {
-              setQuery(s);
-              router.push(`/product-results?q=${encodeURIComponent(s)}`);
-            }}
-            style={{
-              background: 'rgba(30, 41, 59, 0.5)',
-              border: '1px solid rgba(51, 65, 85, 0.5)',
-              borderRadius: '9999px',
-              padding: '0.25rem 0.75rem',
-              fontSize: '0.75rem',
-              color: '#94a3b8',
-              cursor: 'pointer',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)';
-              e.currentTarget.style.color = '#a5b4fc';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(51,65,85,0.5)';
-              e.currentTarget.style.color = '#94a3b8';
-            }}
-          >
-            {s}
-          </button>
-        ))}
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="text-slate-500 font-bold mb-12 max-w-lg mx-auto leading-relaxed text-sm"
+        >
+          Deploy the SmartCart scraper engine to aggregate live market data and predict optimal floor thresholds.
+        </motion.p>
+
+        {/* Search Terminal */}
+        <motion.form 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 }}
+          onSubmit={handleSearch} 
+          className="relative max-w-2xl mx-auto group"
+        >
+          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl blur opacity-20 group-focus-within:opacity-40 transition-opacity" />
+          
+          <div className="relative flex items-center bg-slate-900 border border-slate-800 rounded-2xl p-1.5 pr-2 focus-within:border-indigo-500/50 transition-all shadow-3xl">
+            <div className="pl-5 pr-2">
+              <svg className="w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth={2.5} />
+                <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Inject product or brand query..."
+              className="flex-1 bg-transparent border-none outline-none text-white font-bold placeholder-slate-700 py-3 text-lg"
+            />
+            <button
+               type="submit"
+               className="bg-white text-slate-950 px-8 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-indigo-400 transition-all active:scale-95 shadow-2xl"
+            >
+              Initialize comparison
+            </button>
+          </div>
+        </motion.form>
+
+        {/* Rapid Suggestions */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-10 flex flex-wrap justify-center gap-3"
+        >
+           {suggestions.map((s, i) => (
+             <button 
+               key={i}
+               onClick={() => {
+                 setQuery(s);
+                 router.push(`/product-results?q=${encodeURIComponent(s)}`);
+               }}
+               className="px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-[10px] font-black text-slate-500 uppercase tracking-widest hover:border-indigo-500/30 hover:text-indigo-400 transition-all hover:bg-slate-900"
+             >
+               {s}
+             </button>
+           ))}
+        </motion.div>
       </div>
     </section>
   );

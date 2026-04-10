@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export default function DashboardTopbar() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -97,27 +97,35 @@ export default function DashboardTopbar() {
               transition: 'all 0.2s',
             }}
           >
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: 'white',
-              }}
-            >
-              {user?.name?.[0]?.toUpperCase() ?? 'U'}
-            </div>
-            <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: '#cbd5e1' }}>
-              {user?.name ?? 'Account'}
-            </span>
-          </button>
-        </div>
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={profile.name ?? 'User'}
+                  style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    color: 'white',
+                  }}
+                >
+                  {(profile?.name ?? user?.email ?? 'U')[0].toUpperCase()}
+                </div>
+              )}
+              <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: '#cbd5e1' }}>
+                {profile?.name ?? user?.email?.split('@')[0] ?? 'Account'}
+              </span>
+            </button>
+          </div>
       </div>
     </header>
   );

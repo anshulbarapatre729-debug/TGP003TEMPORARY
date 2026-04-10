@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 
 export default function ResultsTopbar() {
   const router = useRouter();
@@ -9,129 +10,62 @@ export default function ResultsTopbar() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    router.push(`/product-results?q=${encodeURIComponent(trimmed)}`);
+    if (!query.trim()) return;
+    router.push(`/product-results?q=${encodeURIComponent(query.trim())}`);
   };
 
   return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        background: 'rgba(2, 8, 23, 0.9)',
-        backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(30, 41, 59, 0.8)',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1536px',
-          margin: '0 auto',
-          padding: '0 1.5rem',
-          height: '64px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem',
-        }}
-      >
-        {/* Back + Logo */}
-        <button
-          onClick={() => router.push('/homepage-dashboard')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#64748b',
-            padding: 0,
-            transition: 'color 0.2s',
-            flexShrink: 0,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#f1f5f9')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+    <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-2xl border-b border-slate-800/50 h-16">
+      <div className="max-w-screen-2xl mx-auto px-6 h-full flex items-center justify-between gap-6">
+        
+        <div className="flex items-center gap-6">
+          <button
+            onClick={() => router.push('/homepage-dashboard')}
+            className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors group"
+            suppressHydrationWarning
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              <line x1="3" y1="6" x2="21" y2="6" stroke="white" strokeWidth="1.5" />
-              <path d="M16 10a4 4 0 01-8 0" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="group-hover:-translate-x-1 transition-transform">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </div>
-          <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#f1f5f9' }}>
-            Smart<span style={{ color: '#818cf8' }}>Cart</span>
-          </span>
-        </button>
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                 <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+               </svg>
+            </div>
+            <span className="text-sm font-black text-white hidden md:inline tracking-tighter">
+              Smart<span className="text-indigo-400">Cart</span>
+            </span>
+          </button>
+          <div className="w-[1px] h-6 bg-slate-800" />
+        </div>
 
-        {/* Divider */}
-        <div style={{ width: '1px', height: '24px', background: 'rgba(51,65,85,0.8)' }} />
+        <div className="flex-1 max-w-xl">
+           <form onSubmit={handleSearch} className="relative group/form">
+              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                 <svg className="w-4 h-4 text-slate-500 group-focus-within/form:text-indigo-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                 </svg>
+              </div>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search products & analytics..."
+                  className="w-full h-11 bg-slate-900/50 border border-slate-800 rounded-xl pl-11 pr-4 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500/50 transition-all focus:bg-slate-900 focus:ring-4 focus:ring-indigo-500/5"
+                  suppressHydrationWarning
+                />
+           </form>
+        </div>
 
-        {/* Inline search */}
-        <form onSubmit={handleSearch} style={{ flex: 1, maxWidth: '520px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              background: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(51, 65, 85, 0.7)',
-              borderRadius: '0.75rem',
-              padding: '0.375rem 0.5rem 0.375rem 0.875rem',
-              gap: '0.5rem',
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ color: '#475569', flexShrink: 0 }}>
-              <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search another product…"
-              style={{
-                flex: 1,
-                background: 'none',
-                border: 'none',
-                outline: 'none',
-                color: '#f1f5f9',
-                fontSize: '0.8125rem',
-              }}
-            />
-            {query && (
-              <button
-                type="submit"
-                style={{
-                  background: 'rgba(79, 70, 229, 0.8)',
-                  border: 'none',
-                  borderRadius: '0.5rem',
-                  padding: '0.25rem 0.625rem',
-                  color: 'white',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Go
-              </button>
-            )}
-          </div>
-        </form>
+        <div className="flex items-center gap-4">
+           <motion.div 
+             whileHover={{ scale: 1.05 }}
+             className="hidden sm:flex w-9 h-9 rounded-full bg-slate-900 border border-slate-800 items-center justify-center cursor-pointer shadow-xl"
+           >
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+           </motion.div>
+        </div>
       </div>
     </header>
   );

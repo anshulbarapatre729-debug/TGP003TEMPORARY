@@ -1,80 +1,78 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-const STAGES: Record<string, { label: string; sublabel: string; color: string }> = {
-  scraping: {
-    label: 'Scanning retailers…',
-    sublabel: 'Fetching real-time prices from ShopNow and MegaMart',
-    color: '#818cf8',
-  },
-  ai: {
-    label: 'AI is analysing…',
-    sublabel: 'Processing thousands of reviews with our LLM',
-    color: '#34d399',
-  },
-};
+const STAGES = [
+  { id: 'scraping', label: 'Retailer Connectivity', sub: 'Scanning Amazon & Flipkart nodes...' },
+  { id: 'aggregating', label: 'Data Aggregation', sub: 'Syncing multi-store price points...' },
+  { id: 'analyzing', label: 'Neural Analysis', sub: 'SmartCart AI evaluating market trends...' },
+  { id: 'finalizing', label: 'Hyper-Logic', sub: 'Finalizing interactive dashboard...' }
+];
 
-export default function LoadingSkeleton({
-  stage,
-  query,
-}: {
-  stage: 'scraping' | 'ai';
-  query: string;
-}) {
-  const { label, sublabel, color } = STAGES[stage];
+export default function LoadingSkeleton({ query, stage }: { query: string; stage?: any }) {
+  const [stageIdx, setStageIdx] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setStageIdx(prev => (prev < STAGES.length - 1 ? prev + 1 : prev));
+    }, 2800);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <div className="animate-fade-in">
-      {/* Status pill */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <p style={{ fontSize: '0.75rem', color: '#475569', marginBottom: '0.25rem' }}>Comparing</p>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f1f5f9', margin: '0 0 1rem' }}>{query}</h1>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.625rem',
-            background: `${color}12`,
-            border: `1px solid ${color}30`,
-            borderRadius: '9999px',
-            padding: '0.375rem 0.875rem',
-          }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            style={{ color, animation: 'spin 1s linear infinite' }}
-          >
-            <path d="M21 12a9 9 0 11-6.22-8.56" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 500, color }}>{label}</span>
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      {/* Dynamic Progress Header */}
+      <div className="glass-card p-10 mb-10 border border-slate-800/40 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" />
+        
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-1.5 h-6 bg-indigo-500 rounded-full animate-pulse" />
+              <h2 className="text-xs font-black text-white uppercase tracking-[0.4em]">Live Intelligence Feed</h2>
+            </div>
+            <h1 className="text-3xl font-black text-white tracking-tighter mb-2">
+              Processing <span className="text-indigo-500">"{query}"</span>
+            </h1>
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest">{STAGES[stageIdx].sub}</p>
+          </div>
+          
+          <div className="md:text-right">
+             <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3">System Load</div>
+             <div className="flex gap-1 md:justify-end">
+                {STAGES.map((_, i) => (
+                  <motion.div
+                    key={i}
+                    animate={{ 
+                      backgroundColor: i <= stageIdx ? '#6366f1' : '#1e293b',
+                      opacity: i <= stageIdx ? 1 : 0.3
+                    }}
+                    className="w-10 h-1 rounded-full"
+                  />
+                ))}
+             </div>
+             <p className="text-xs font-black text-indigo-400 mt-3 uppercase tracking-widest">{STAGES[stageIdx].label}</p>
+          </div>
         </div>
-        <p style={{ fontSize: '0.8125rem', color: '#475569', marginTop: '0.5rem' }}>{sublabel}</p>
       </div>
 
-      {/* Skeleton verdict banner */}
-      <div
-        className="skeleton"
-        style={{ height: '120px', borderRadius: '1rem', marginBottom: '1.5rem' }}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Product Skeleton */}
+        <div className="lg:col-span-2 space-y-8">
+          <div className="glass-card h-[380px] animate-pulse border border-slate-800/20" />
+          <div className="grid grid-cols-2 gap-8">
+             <div className="glass-card h-[300px] animate-pulse border border-slate-800/10" />
+             <div className="glass-card h-[300px] animate-pulse border border-slate-800/10" />
+          </div>
+        </div>
 
-      {/* Skeleton side-by-side grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="skeleton" style={{ height: '280px', borderRadius: '1rem' }} />
-        <div className="skeleton" style={{ height: '280px', borderRadius: '1rem' }} />
+        {/* Sidebar/Details Skeleton */}
+        <div className="space-y-8">
+          <div className="glass-card h-[180px] animate-pulse border border-slate-800/20" />
+          <div className="glass-card h-[500px] animate-pulse border border-slate-800/10" />
+        </div>
       </div>
-
-      {/* Skeleton review panels */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="skeleton" style={{ height: '200px', borderRadius: '1rem' }} />
-        <div className="skeleton" style={{ height: '200px', borderRadius: '1rem' }} />
-      </div>
-
-      {/* Skeleton chart */}
-      <div className="skeleton" style={{ height: '180px', borderRadius: '1rem' }} />
     </div>
   );
 }

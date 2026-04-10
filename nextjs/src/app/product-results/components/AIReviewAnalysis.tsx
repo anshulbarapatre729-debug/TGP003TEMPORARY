@@ -1,146 +1,87 @@
 'use client';
 
 import React from 'react';
-import { ProductData } from '../data/mockProductData';
+import { motion } from 'framer-motion';
 
-type ReviewAnalysis = ProductData['reviewAnalysis'];
-type SiteReview = ReviewAnalysis['siteA'];
-
-function SentimentBar({ score }: { score: number }) {
-  const color = score >= 85 ? '#34d399' : score >= 70 ? '#f59e0b' : '#f87171';
-  return (
-    <div style={{ marginBottom: '0.875rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-        <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Sentiment Score</span>
-        <span style={{ fontSize: '0.875rem', fontWeight: 700, color }}>{score}/100</span>
-      </div>
-      <div style={{ height: '6px', background: 'rgba(30, 41, 59, 0.8)', borderRadius: '9999px', overflow: 'hidden' }}>
-        <div
-          style={{
-            height: '100%',
-            width: `${score}%`,
-            background: `linear-gradient(90deg, ${color}80, ${color})`,
-            borderRadius: '9999px',
-            transition: 'width 1s ease',
-          }}
-        />
-      </div>
-    </div>
-  );
+interface AIReviewAnalysisProps {
+  reviews?: {
+    positives: string[];
+    negatives: string[];
+    consensus: string;
+  };
 }
 
-function ReviewPanel({ review, label }: { review: SiteReview; label: string }) {
-  return (
-    <div className="glass-card" style={{ padding: '1.25rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-        <span
-          style={{
-            fontSize: '0.6875rem',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            color: '#818cf8',
-          }}
-        >
-          {label}
-        </span>
-        <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#f1f5f9' }}>{review.name}</span>
-        <span
-          style={{
-            marginLeft: 'auto',
-            fontSize: '0.6875rem',
-            fontWeight: 600,
-            color: review.overallSentiment === 'Strongly Positive' ? '#34d399' : '#a3e635',
-          }}
-        >
-          {review.overallSentiment}
-        </span>
-      </div>
-
-      <SentimentBar score={review.sentimentScore} />
-
-      {/* Pros */}
-      <div style={{ marginBottom: '0.875rem' }}>
-        <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
-          Pros
-        </p>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-          {review.pros.map((p, i) => (
-            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.375rem' }}>
-              <span style={{ color: '#34d399', flexShrink: 0, marginTop: '1px', fontSize: '0.6875rem' }}>+</span>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', lineHeight: 1.5 }}>{p}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Cons */}
-      <div style={{ marginBottom: '0.875rem' }}>
-        <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
-          Cons
-        </p>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-          {review.cons.map((c, i) => (
-            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.375rem' }}>
-              <span style={{ color: '#f87171', flexShrink: 0, marginTop: '1px', fontSize: '0.6875rem' }}>−</span>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', lineHeight: 1.5 }}>{c}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Top review */}
-      <div
-        style={{
-          background: 'rgba(15, 23, 42, 0.4)',
-          borderRadius: '0.75rem',
-          padding: '0.875rem',
-          borderLeft: '3px solid rgba(99,102,241,0.4)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <div
-            style={{
-              width: '24px',
-              height: '24px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '0.625rem',
-              fontWeight: 700,
-              color: 'white',
-            }}
-          >
-            {review.topReview.author[0]}
-          </div>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#cbd5e1' }}>{review.topReview.author}</span>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '1px' }}>
-            {Array.from({ length: review.topReview.rating }).map((_, i) => (
-              <span key={i} style={{ color: '#f59e0b', fontSize: '0.625rem' }}>★</span>
-            ))}
-          </div>
-        </div>
-        <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0, fontStyle: 'italic', lineHeight: 1.6 }}>
-          "{review.topReview.text}"
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export default function AIReviewAnalysis({ reviews }: { reviews?: ReviewAnalysis }) {
+export default function AIReviewAnalysis({ reviews }: AIReviewAnalysisProps) {
   if (!reviews) return null;
 
   return (
-    <div style={{ marginBottom: '1.5rem' }}>
-      <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#f1f5f9', margin: '0 0 1rem' }}>
-        AI Review Analysis
-      </h3>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-        <ReviewPanel review={reviews.siteA} label="Site A —" />
-        <ReviewPanel review={reviews.siteB} label="Site B —" />
+    <div className="glass-card p-8 border border-slate-800/50 h-full flex flex-col">
+      <div className="flex items-center gap-3 mb-10">
+        <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
+        <h3 className="text-xs font-black text-white uppercase tracking-[0.4em]">
+          Synthesized Sentiment Analysis
+        </h3>
+      </div>
+
+      <div className="flex-1 space-y-8">
+        {/* Consensus */}
+        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800/60 relative group">
+           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+              <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+           </div>
+           <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-2 opacity-50">Market Consensus</p>
+           <p className="text-sm text-slate-200 leading-relaxed font-medium italic">
+             "{reviews.consensus}"
+           </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Positives */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Strengths</span>
+              <div className="flex-1 h-[1px] bg-emerald-500/10" />
+            </div>
+            <div className="space-y-2">
+              {reviews.positives.map((p, i) => (
+                <motion.div 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  key={i} 
+                  className="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/10 group hover:bg-emerald-500/10 transition-colors"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                  <span className="text-[11px] font-bold text-emerald-100 group-hover:text-white transition-colors">{p}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Negatives */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[10px] font-black text-rose-400 uppercase tracking-widest">Pain Points</span>
+              <div className="flex-1 h-[1px] bg-rose-500/10" />
+            </div>
+            <div className="space-y-2">
+              {reviews.negatives.map((n, i) => (
+                <motion.div 
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  key={i} 
+                  className="flex items-center gap-3 p-3 rounded-xl bg-rose-500/5 border border-rose-500/10 group hover:bg-rose-500/10 transition-colors"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]"></div>
+                  <span className="text-[11px] font-bold text-rose-100 group-hover:text-white transition-colors">{n}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
